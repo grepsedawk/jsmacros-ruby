@@ -6,7 +6,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 class TeardownThreadTest {
 
@@ -74,6 +76,55 @@ class TeardownThreadTest {
             assertTrue(
                 elapsed < 3_000,
                 "closeContext() must complete promptly (bounded join), took ${elapsed}ms"
+            )
+        }
+    }
+
+    // A foreign host thread (e.g. the Minecraft render thread) that runs a script callback gets
+    // adopted by JRuby and stays registered in the ThreadService. Closing the context must NOT
+    // interrupt it: the host owns that thread and a stray interrupt detonates later in the client.
+    @Test
+    @Timeout(value = 30, unit = TimeUnit.SECONDS)
+    fun closingContextDoesNotInterruptAdoptedForeignThread() {
+        InteropRig().use { rig ->
+            val adopted = CountDownLatch(1)
+            val stop = AtomicBoolean(false)
+            val sawInterrupt = AtomicBoolean(false)
+
+            val foreign = Thread {
+                // Executing Ruby on this thread makes JRuby adopt it, mirroring a script callback
+                // dispatched onto the render thread via FWrapper.
+                rig.container.runScriptlet("1 + 1")
+                adopted.countDown()
+                while (!stop.get()) {
+                    if (Thread.currentThread().isInterrupted) sawInterrupt.set(true)
+                    // A stray interrupt lands as InterruptedException in the interruptible wait
+                    // (the same class of wait that corrupts the client); catching it here keeps
+                    // the flag-clearing throw from hiding the interrupt from the assertion.
+                    try {
+                        Thread.sleep(5)
+                    } catch (_: InterruptedException) {
+                        sawInterrupt.set(true)
+                    }
+                }
+                if (Thread.currentThread().isInterrupted) sawInterrupt.set(true)
+            }
+            foreign.start()
+            assertTrue(adopted.await(10, TimeUnit.SECONDS), "foreign thread should have run Ruby")
+
+            rig.ctx.closeContext()
+            // closeContext's core wave interrupts the bound caller (this thread) by design;
+            // clear that expected flag so it can't be confused with the sweep's stray interrupt
+            // of the adopted foreign thread, which is what this test is about.
+            Thread.interrupted()
+
+            Thread.sleep(200)
+            stop.set(true)
+            foreign.join(5_000)
+
+            assertFalse(
+                sawInterrupt.get(),
+                "adopted foreign (host-owned) thread must not be interrupted by closeContext()"
             )
         }
     }
