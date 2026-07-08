@@ -56,7 +56,7 @@ jobs:
         run: |
           V="${{ steps.ver.outputs.mod_version }}"
           shopt -s nullglob
-          FILES=(build/libs/jsmacros-ruby-*-"$V".jar)
+          FILES=(build/libs/jsmacros-ruby-"$V".jar)
           if [ ${#FILES[@]} -eq 0 ]; then
             echo "::error::No build artifact matched version $V"; exit 1
           fi

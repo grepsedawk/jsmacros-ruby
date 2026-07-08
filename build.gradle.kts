@@ -163,7 +163,7 @@ tasks.jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-val mcVersion = libs.versions.minecraft.get()
+val supportedMcVersions = listOf("26.1", "26.1.1", "26.1.2", "26.2")
 
 publishMods {
     val modrinthToken = providers.gradleProperty("modrinth_token")
@@ -172,12 +172,12 @@ publishMods {
     modrinth("modrinthFabric") {
         projectId.set("EQoulhLS")
         accessToken.set(modrinthToken.orElse(""))
-        minecraftVersions.add(mcVersion)
+        minecraftVersions.addAll(supportedMcVersions)
         modLoaders.set(listOf("fabric"))
 
-        version.set("${project.version}+$mcVersion-fabric")
-        displayName.set("JsMacros Ruby ${project.version} (fabric $mcVersion)")
-        changelog.set("JsMacros Ruby ${project.version} for fabric on Minecraft $mcVersion.\nRequires JsMacros Reloaded.")
+        version.set("${project.version}+fabric")
+        displayName.set("JsMacros Ruby ${project.version} (fabric)")
+        changelog.set("JsMacros Ruby ${project.version} for fabric on Minecraft ${supportedMcVersions.first()}+.\nRequires JsMacros Reloaded.")
         type.set(ReleaseType.STABLE)
         file.set(tasks.jar.flatMap { it.archiveFile })
 
