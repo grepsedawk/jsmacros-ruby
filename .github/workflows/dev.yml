@@ -2,7 +2,7 @@ name: Dev Build
 
 on:
   push:
-    branches: ['main']
+  pull_request:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -35,5 +35,5 @@ jobs:
         with:
           cache-overwrite-existing: true
 
-      - name: Build
+      - name: Build and test
         run: ./gradlew build

@@ -6,7 +6,8 @@ It lets you write JsMacros scripts in Ruby (`.rb`). The mod is discovered at run
 
 ## Requirements
 
-- Minecraft 26.1.2 (Fabric)
+- Java 25
+- Minecraft 26.1, 26.1.1, 26.1.2, 26.2, or 26.3 (Fabric)
 - [JsMacros Reloaded](https://modrinth.com/mod/jsmacros-reloaded) 2.x
 - [fabric-language-kotlin](https://modrinth.com/mod/fabric-language-kotlin)
 
@@ -20,7 +21,17 @@ The Gradle 8.14 launcher must run on JDK 21; the Java toolchain compiles with JD
 JAVA_HOME=/path/to/jdk-21 ./gradlew build
 ```
 
-Output: `build/libs/jsmacros-ruby-26.1.2-1.0.0.jar`.
+Output: `build/libs/jsmacros-ruby-1.1.0.jar`.
+
+To verify against an unreleased JsMacros jar, pass its exact path instead of the published
+compile dependency:
+
+```sh
+JAVA_HOME=/path/to/jdk-21 ./gradlew build -PjsmacrosJar=/path/to/jsmacros-26.3.jar
+```
+
+For a client smoke test, run `scripts/compatibility-smoke.rb` from JsMacros. It
+logs Ruby startup and the first tick callback.
 
 ## License
 

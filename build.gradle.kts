@@ -1,5 +1,7 @@
 import me.modmuss50.mpp.ReleaseType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
 
 plugins {
     id("xyz.wagyourtail.unimined") version "1.4.2-SNAPSHOT"
@@ -12,6 +14,12 @@ val modName: String by project
 val mavenGroup = project.property("maven_group") as String
 val archivesBaseName = project.property("archives_base_name") as String
 val jrubyVersion = libs.versions.jruby.get()
+val supportedMcVersions = listOf("26.1", "26.1.1", "26.1.2", "26.2", "26.3")
+val jsmacrosJar = providers.gradleProperty("jsmacrosJar").orNull?.let(::file)
+
+require(jsmacrosJar == null || jsmacrosJar.isFile) {
+    "-PjsmacrosJar must name an existing JsMacros jar."
+}
 
 version = project.property("version") as String
 group = mavenGroup
@@ -72,7 +80,11 @@ val jrubyJar by configurations.creating {
 
 dependencies {
     // jsmacros core API — provided by the base mod at runtime, so compile-only.
-    compileOnly(libs.jsmacros.core)
+    if (jsmacrosJar == null) {
+        compileOnly(libs.jsmacros.core)
+    } else {
+        compileOnly(files(jsmacrosJar))
+    }
     compileOnly(libs.jb.annotations)
 
     // fabric-language-kotlin provides the Kotlin stdlib + adapter at runtime (separate mod).
@@ -85,7 +97,11 @@ dependencies {
     // Parity smoke test: run a trivial .rb through a real ScriptingContainer on the JVM.
     testImplementation(libs.jruby)
     // Interop tests build a headless Core + JRubyScriptContext to exercise RubyMethodWrapper.
-    testImplementation(libs.jsmacros.core)
+    if (jsmacrosJar == null) {
+        testImplementation(libs.jsmacros.core)
+    } else {
+        testImplementation(files(jsmacrosJar))
+    }
     // Core's constructor takes an slf4j Logger; not transitive, so pull the API for tests.
     testImplementation("org.slf4j:slf4j-api:2.0.17")
     // Core's ConfigManager touches gson, and FWrapper/Core touch guava — provided by Minecraft at
@@ -141,13 +157,11 @@ val nestableJruby by tasks.registering(Jar::class) {
 tasks.processResources {
     inputs.property("version", project.version)
     inputs.property("jrubyJar", jrubyJarName)
-    inputs.property("minecraftVersion", libs.versions.minecraft.get())
 
     filesMatching("fabric.mod.json") {
         expand(
             "version" to project.version,
-            "jruby_jar" to jrubyJarName,
-            "minecraft_version" to libs.versions.minecraft.get()
+            "jruby_jar" to jrubyJarName
         )
     }
 }
@@ -163,7 +177,31 @@ tasks.jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-val supportedMcVersions = listOf("26.1", "26.1.1", "26.1.2", "26.2")
+val verifyArtifactMetadata by tasks.registering {
+    dependsOn(tasks.jar)
+    doLast {
+        val archive = tasks.jar.get().archiveFile.get().asFile
+        val metadata = ZipFile(archive).use { zip ->
+            zip.getInputStream(zip.getEntry("fabric.mod.json")).reader().use { reader ->
+                JsonSlurper().parse(reader) as Map<*, *>
+            }
+        }
+        check(metadata["version"] == project.version.toString()) {
+            "fabric.mod.json version does not match ${project.version}"
+        }
+        check(metadata["environment"] == "client") {
+            "fabric.mod.json must be client-only"
+        }
+        val depends = metadata["depends"] as Map<*, *>
+        check(depends["minecraft"] == supportedMcVersions) {
+            "fabric.mod.json Minecraft versions must be exactly $supportedMcVersions"
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(verifyArtifactMetadata)
+}
 
 publishMods {
     val modrinthToken = providers.gradleProperty("modrinth_token")
@@ -177,7 +215,7 @@ publishMods {
 
         version.set("${project.version}+fabric")
         displayName.set("JsMacros Ruby ${project.version} (fabric)")
-        changelog.set("JsMacros Ruby ${project.version} for fabric on Minecraft ${supportedMcVersions.first()}+.\nRequires JsMacros Reloaded.")
+        changelog.set("JsMacros Ruby ${project.version} for Fabric on Minecraft ${supportedMcVersions.joinToString(", ")}.\nRequires JsMacros Reloaded.")
         type.set(ReleaseType.STABLE)
         file.set(tasks.jar.flatMap { it.archiveFile })
 

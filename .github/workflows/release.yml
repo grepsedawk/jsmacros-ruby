@@ -53,14 +53,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
-        run: |
-          V="${{ steps.ver.outputs.mod_version }}"
-          shopt -s nullglob
-          FILES=(build/libs/jsmacros-ruby-"$V".jar)
-          if [ ${#FILES[@]} -eq 0 ]; then
-            echo "::error::No build artifact matched version $V"; exit 1
-          fi
-          gh release upload "${{ steps.ver.outputs.tag }}" "${FILES[@]}" --clobber
+        run: gh release upload "${{ steps.ver.outputs.tag }}" "build/libs/jsmacros-ruby-${{ steps.ver.outputs.mod_version }}.jar" --clobber
 
       - name: Publish to Modrinth
         if: env.MODRINTH_TOKEN != ''
@@ -76,10 +69,7 @@ jobs:
           set -euo pipefail
           VID=$(curl -fsS -H "Authorization: $MODRINTH_TOKEN" \
                 "https://api.modrinth.com/v3/project/$MODRINTH_PROJECT/version" \
-            | python3 -c "import sys,json,os; vs=json.load(sys.stdin); pfx=os.environ['V']+'+'; print(next((v['id'] for v in vs if v['version_number'].startswith(pfx)), ''))")
-          if [ -z "$VID" ]; then
-            echo "::warning::No Modrinth version matching $V for project $MODRINTH_PROJECT"; exit 0
-          fi
+            | python3 -c "import sys,json,os; vs=json.load(sys.stdin); target=os.environ['V']+'+fabric'; matches=[v['id'] for v in vs if v['version_number'] == target]; assert len(matches) == 1, f'expected one version for {target}, found {len(matches)}'; print(matches[0])")
           curl -fsS -X PATCH \
             -H "Authorization: $MODRINTH_TOKEN" \
             -H "Content-Type: application/json" \
