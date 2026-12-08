@@ -9,12 +9,11 @@ plugins {
     alias(libs.plugins.mod.publish)
 }
 
-val modId: String by project
-val modName: String by project
 val mavenGroup = project.property("maven_group") as String
 val archivesBaseName = project.property("archives_base_name") as String
 val jrubyVersion = libs.versions.jruby.get()
-val supportedMcVersions = listOf("26.1", "26.1.1", "26.1.2", "26.2", "26.3")
+val supportedMcVersions = ((JsonSlurper().parse(file("src/main/resources/fabric.mod.json")) as Map<*, *>)
+    .let { it["depends"] as Map<*, *> }["minecraft"] as List<*>).map(Any?::toString)
 val jsmacrosJar = providers.gradleProperty("jsmacrosJar").orNull?.let(::file)
 
 require(jsmacrosJar == null || jsmacrosJar.isFile) {
