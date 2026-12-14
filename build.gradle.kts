@@ -177,7 +177,7 @@ publishMods {
 
         version.set("${project.version}+fabric")
         displayName.set("JsMacros Ruby ${project.version} (fabric)")
-        changelog.set("JsMacros Ruby ${project.version} for fabric on Minecraft ${supportedMcVersions.first()}+.\nRequires JsMacros Reloaded.")
+        changelog.set("JsMacros Ruby ${project.version} for fabric on Minecraft ${supportedMcVersions.first()}+.\nRequires JsMacros 26+.")
         type.set(ReleaseType.STABLE)
         file.set(tasks.jar.flatMap { it.archiveFile })
 

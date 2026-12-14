@@ -1,16 +1,45 @@
+<p align="center">
+  <img src="src/main/resources/assets/jsmacros-ruby/icon.png" alt="JsMacros Ruby" width="128">
+</p>
+
 # JsMacros Ruby
 
-JRuby scripting language support for [JsMacros Reloaded](https://modrinth.com/mod/jsmacros-reloaded), packaged as a standalone Fabric mod.
+Write JsMacros scripts in Ruby. Runs under JRuby, bundled in the mod, with the full JsMacros API.
 
-It lets you write JsMacros scripts in Ruby (`.rb`). The mod is discovered at runtime by JsMacros Reloaded through the `jsmacros` Fabric entrypoint, and the JRuby runtime is embedded via Fabric's jar-in-jar.
+Write your [JsMacros 26+](https://modrinth.com/mod/jsmacros-reloaded) scripts in Ruby. Drop `.rb` files into your macros folder and they run under JRuby with the full JsMacros API, bound to keys and events just like JavaScript scripts.
 
-## Requirements
+**[Ruby docs](https://grepsedawk.github.io/JSMacros/languages/ruby/)** · [Examples](https://grepsedawk.github.io/JSMacros/guides/examples/) · [API reference](https://grepsedawk.github.io/JSMacros/api/)
 
-- Minecraft 26.1.2 (Fabric)
-- [JsMacros Reloaded](https://modrinth.com/mod/jsmacros-reloaded) 2.x
-- [fabric-language-kotlin](https://modrinth.com/mod/fabric-language-kotlin)
+## Install
 
-Drop all three jars into your `mods/` folder. JRuby itself ships inside this mod, so there is nothing else to install.
+Put these 3 jars in `mods`:
+
+- [JsMacros 26+](https://modrinth.com/mod/jsmacros-reloaded) 2.0.0 or newer (this is a companion mod, it does nothing on its own)
+- [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)
+- JsMacros Ruby
+
+JRuby ships inside the mod, so there's no separate Ruby install. Works on Minecraft 26.1 through 26.4.
+
+## Example
+
+The API is the same one JavaScript uses, in snake_case, like so:
+
+```ruby
+player = Player.get_player
+Chat.log "You are at #{player.get_x.round}, #{player.get_y.round}, #{player.get_z.round}"
+
+def on_key(e, ctx)
+  Chat.log "Pressed #{e.key}" if e.action == 1
+end
+
+JsMacros.on("Key", JavaWrapper.method_to_java(method(:on_key)))
+```
+
+`Player.get_player` is `Player.getPlayer`, `Client.wait_tick` is `Client.waitTick`, and so on. Every example in the docs has a Ruby tab, and the [Ruby page](https://grepsedawk.github.io/JSMacros/languages/ruby/) covers the few spots where Ruby differs (like `Time` being `FTime`, and `event`, `file` and `context` being top-level variables).
+
+## Source
+
+MIT licensed. Source and issues are on [GitHub](https://github.com/grepsedawk/jsmacros-ruby).
 
 ## Building
 
@@ -20,11 +49,11 @@ The Gradle 8.14 launcher must run on JDK 21; the Java toolchain compiles with JD
 JAVA_HOME=/path/to/jdk-21 ./gradlew build
 ```
 
-Output: `build/libs/jsmacros-ruby-26.1.2-1.0.0.jar`.
+Output: `build/libs/jsmacros-ruby-1.0.2.jar`.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/grepsedawk/jsmacros-ruby/blob/main/LICENSE).
 
 ## Credits
 

@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: MIT
+name: Sync to Modrinth
+
+on:
+  push:
+    branches: [main]
+    paths: [README.md, src/main/resources/assets/jsmacros-ruby/icon.png, .github/workflows/modrinth-description.yml]
+  pull_request:
+    paths: [README.md, src/main/resources/assets/jsmacros-ruby/icon.png, .github/workflows/modrinth-description.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ruby-modrinth-validate-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate README, icon, and Modrinth payload
+        run: |
+          set -euo pipefail
+          icon="src/main/resources/assets/jsmacros-ruby/icon.png"
+          test -f "$icon"
+          size=$(wc -c < "$icon")
+          test "$size" -le 262144
+          test "$(head -c 8 "$icon" | od -An -tx1 | tr -d ' \n')" = "89504e470d0a1a0a"
+          jq -en --rawfile raw README.md '
+            ($raw | gsub("\r\n"; "\n") | sub("^<p align=\"center\">[\\s\\S]*?</p>\\n+"; "")) as $doc |
+            ($doc | split("\n## Building\n")[0]) as $section |
+            ($section | sub("^# JsMacros Ruby\\n+"; "") | split("\n\n")) as $parts |
+            ($parts[0] | gsub("`"; "") | gsub("\\s+"; " ")) as $summary |
+            ($parts[1:] | join("\n\n")) as $body |
+            if ($section | startswith("# JsMacros Ruby\n\n"))
+               and ($doc != $section)
+               and ($summary | length) >= 3 and ($summary | length) <= 256
+               and ($body | length) >= 20
+               and ($body | test("<img"; "i") | not)
+               and ($body | test("\\]\\((?!https://|#)") | not)
+            then {
+              title: "JsMacros Ruby",
+              description: $summary,
+              body: $body,
+              source_url: "https://github.com/grepsedawk/jsmacros-ruby",
+              issues_url: "https://github.com/grepsedawk/jsmacros-ruby/issues"
+            }
+            else error("Expected # JsMacros Ruby, a 3-256 char summary, ## Building delimiter, and absolute links") end
+          ' > "$RUNNER_TEMP/project.json"
+
+  sync:
+    needs: validate
+    if: github.repository == 'grepsedawk/jsmacros-ruby' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency: ruby-modrinth-sync
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Build Modrinth payload
+        run: |
+          set -euo pipefail
+          jq -en --rawfile raw README.md '
+            ($raw | gsub("\r\n"; "\n") | sub("^<p align=\"center\">[\\s\\S]*?</p>\\n+"; "")) as $doc |
+            ($doc | split("\n## Building\n")[0]) as $section |
+            ($section | sub("^# JsMacros Ruby\\n+"; "") | split("\n\n")) as $parts |
+            ($parts[0] | gsub("`"; "") | gsub("\\s+"; " ")) as $summary |
+            ($parts[1:] | join("\n\n")) as $body |
+            if ($section | startswith("# JsMacros Ruby\n\n"))
+               and ($doc != $section)
+               and ($summary | length) >= 3 and ($summary | length) <= 256
+               and ($body | length) >= 20
+               and ($body | test("<img"; "i") | not)
+               and ($body | test("\\]\\((?!https://|#)") | not)
+            then {
+              title: "JsMacros Ruby",
+              description: $summary,
+              body: $body,
+              source_url: "https://github.com/grepsedawk/jsmacros-ruby",
+              issues_url: "https://github.com/grepsedawk/jsmacros-ruby/issues"
+            }
+            else error("Expected # JsMacros Ruby, a 3-256 char summary, ## Building delimiter, and absolute links") end
+          ' > "$RUNNER_TEMP/project.json"
+      - name: Update the Ruby Modrinth listing
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MODRINTH_TOKEN" ]; then
+            echo '::warning::Skipping Modrinth sync: no MODRINTH_TOKEN configured.'
+            exit 0
+          fi
+          api=https://api.modrinth.com/v2/project
+          project_id=EQoulhLS
+          ua='grepsedawk/jsmacros-ruby/modrinth-sync (https://github.com/grepsedawk/jsmacros-ruby)'
+          options=(--fail-with-body --max-time 30 --silent --show-error --user-agent "$ua" --header "Authorization: $MODRINTH_TOKEN")
+          if ! resp=$(curl "${options[@]}" "$api/$project_id"); then
+            printf '%s\n' "$resp" >&2
+            exit 1
+          fi
+          id=$(printf '%s' "$resp" | jq -er --arg expected "$project_id" '
+            select(.id == $expected and .slug == "jsmacros-ruby" and .project_type == "mod") | .id')
+          curl "${options[@]}" --request PATCH --header 'Content-Type: application/json' \
+            --data-binary "@$RUNNER_TEMP/project.json" "$api/$id"
+          curl "${options[@]}" --request PATCH --header 'Content-Type: image/png' \
+            --data-binary "@src/main/resources/assets/jsmacros-ruby/icon.png" "$api/$id/icon?ext=png"

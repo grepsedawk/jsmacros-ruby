@@ -3,6 +3,11 @@ name: Dev Build
 on:
   push:
     branches: ['main']
+  pull_request:
+    branches: ['main']
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -13,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # The build compiles against MC 26.1 (class file v69), which needs a JDK 25
       # toolchain. Gradle 8.14's Kotlin DSL can't run under JDK 25, so Gradle itself

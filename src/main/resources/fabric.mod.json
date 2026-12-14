@@ -3,11 +3,12 @@
   "id": "jsmacros-ruby",
   "version": "${version}",
   "name": "JsMacros Ruby",
-  "description": "JRuby scripting language support for JsMacros Reloaded.",
+  "description": "JRuby scripting language support for JsMacros 26+.",
   "authors": [
     "Ally Piechowski"
   ],
   "license": "MIT",
+  "icon": "assets/jsmacros-ruby/icon.png",
   "environment": "*",
   "entrypoints": {
     "jsmacros": [
