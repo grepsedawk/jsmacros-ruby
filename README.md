@@ -8,7 +8,7 @@ Write JsMacros scripts in Ruby. Runs under JRuby, bundled in the mod, with the f
 
 Write your [JsMacros 26+](https://modrinth.com/mod/jsmacros-reloaded) scripts in Ruby. Drop `.rb` files into your macros folder and they run under JRuby with the full JsMacros API, bound to keys and events just like JavaScript scripts.
 
-**[Ruby docs](https://grepsedawk.github.io/JSMacros/languages/ruby/)** · [Examples](https://grepsedawk.github.io/JSMacros/guides/examples/) · [API reference](https://grepsedawk.github.io/JSMacros/api/)
+**[Ruby docs](https://jsmacros.com/languages/ruby/)** · [Examples](https://jsmacros.com/guides/examples/) · [API reference](https://jsmacros.com/api/)
 
 ## Install
 
@@ -35,7 +35,7 @@ end
 JsMacros.on("Key", JavaWrapper.method_to_java(method(:on_key)))
 ```
 
-`Player.get_player` is `Player.getPlayer`, `Client.wait_tick` is `Client.waitTick`, and so on. Every example in the docs has a Ruby tab, and the [Ruby page](https://grepsedawk.github.io/JSMacros/languages/ruby/) covers the few spots where Ruby differs (like `Time` being `FTime`, and `event`, `file` and `context` being top-level variables).
+`Player.get_player` is `Player.getPlayer`, `Client.wait_tick` is `Client.waitTick`, and so on. Every example in the docs has a Ruby tab, and the [Ruby page](https://jsmacros.com/languages/ruby/) covers the few spots where Ruby differs (like `Time` being `FTime`, and `event`, `file` and `context` being top-level variables).
 
 ## Source
 
