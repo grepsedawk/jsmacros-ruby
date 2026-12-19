@@ -9,7 +9,7 @@ fabric_language_kotlin = "1.13.12+kotlin.2.4.0"
 
 jruby = "10.1.0.0"
 
-jsmacros_core = "2.0.0+26.1.2-fabric"
+jsmacros_core = "2.2.0+26.1-fabric"
 jb_annotations = "26.0.2"
 
 junit = "5.11.4"
