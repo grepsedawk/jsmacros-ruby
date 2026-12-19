@@ -18,7 +18,7 @@ Put these 3 jars in `mods`:
 - [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)
 - JsMacros Ruby
 
-JRuby ships inside the mod, so there's no separate Ruby install. Works on Minecraft 26.1 through 26.4.
+JRuby ships inside the mod, so there's no separate Ruby install. Works on Minecraft 26.1 through 26.4.1.
 
 ## Example
 
@@ -49,7 +49,7 @@ The Gradle 8.14 launcher must run on JDK 21; the Java toolchain compiles with JD
 JAVA_HOME=/path/to/jdk-21 ./gradlew build
 ```
 
-Output: `build/libs/jsmacros-ruby-1.2.0.jar`.
+Output: `build/libs/jsmacros-ruby-1.2.1.jar`.
 
 To verify against an unreleased JsMacros jar, pass its exact path instead of the published
 compile dependency:
