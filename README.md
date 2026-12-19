@@ -49,7 +49,17 @@ The Gradle 8.14 launcher must run on JDK 21; the Java toolchain compiles with JD
 JAVA_HOME=/path/to/jdk-21 ./gradlew build
 ```
 
-Output: `build/libs/jsmacros-ruby-1.0.2.jar`.
+Output: `build/libs/jsmacros-ruby-1.2.0.jar`.
+
+To verify against an unreleased JsMacros jar, pass its exact path instead of the published
+compile dependency:
+
+```sh
+JAVA_HOME=/path/to/jdk-21 ./gradlew build -PjsmacrosJar=/path/to/jsmacros-26.4.jar
+```
+
+For a client smoke test, run `scripts/compatibility-smoke.rb` from JsMacros. It
+logs Ruby startup and the first tick callback.
 
 ## License
 
