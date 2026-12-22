@@ -8,7 +8,7 @@ Write JsMacros scripts in Ruby. Runs under JRuby, bundled in the mod, with the f
 
 Write your [JsMacros 26+](https://modrinth.com/mod/jsmacros-reloaded) scripts in Ruby. Drop `.rb` files into your macros folder and they run under JRuby with the full JsMacros API, bound to keys and events just like JavaScript scripts.
 
-**[Ruby docs](https://jsmacros.com/languages/ruby/)** · [Examples](https://jsmacros.com/guides/examples/) · [API reference](https://jsmacros.com/api/)
+**[jsmacros.com](https://jsmacros.com/)** · **[Ruby docs](https://jsmacros.com/languages/ruby/)** · [Examples](https://jsmacros.com/guides/examples/) · [API reference](https://jsmacros.com/api/)
 
 ## Install
 

@@ -8,6 +8,11 @@
     "Ally Piechowski"
   ],
   "license": "MIT",
+  "contact": {
+    "homepage": "https://jsmacros.com/languages/ruby/",
+    "sources": "https://github.com/grepsedawk/jsmacros-ruby",
+    "issues": "https://github.com/grepsedawk/jsmacros-ruby/issues"
+  },
   "icon": "assets/jsmacros-ruby/icon.png",
   "environment": "client",
   "entrypoints": {

@@ -47,7 +47,8 @@ jobs:
               description: $summary,
               body: $body,
               source_url: "https://github.com/grepsedawk/jsmacros-ruby",
-              issues_url: "https://github.com/grepsedawk/jsmacros-ruby/issues"
+              issues_url: "https://github.com/grepsedawk/jsmacros-ruby/issues",
+              wiki_url: "https://jsmacros.com/languages/ruby/"
             }
             else error("Expected # JsMacros Ruby, a 3-256 char summary, ## Building delimiter, and absolute links") end
           ' > "$RUNNER_TEMP/project.json"
@@ -82,7 +83,8 @@ jobs:
               description: $summary,
               body: $body,
               source_url: "https://github.com/grepsedawk/jsmacros-ruby",
-              issues_url: "https://github.com/grepsedawk/jsmacros-ruby/issues"
+              issues_url: "https://github.com/grepsedawk/jsmacros-ruby/issues",
+              wiki_url: "https://jsmacros.com/languages/ruby/"
             }
             else error("Expected # JsMacros Ruby, a 3-256 char summary, ## Building delimiter, and absolute links") end
           ' > "$RUNNER_TEMP/project.json"
